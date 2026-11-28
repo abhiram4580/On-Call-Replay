@@ -1,0 +1,20 @@
+[project]
+name = "oncall-replay"
+version = "0.1.0"
+description = "Simulated on-call incident investigation with AI agents"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

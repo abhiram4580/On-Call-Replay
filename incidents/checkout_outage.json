@@ -1,0 +1,43 @@
+{
+  "id": "checkout_outage",
+  "title": "Checkout failure spike",
+  "observations": [
+    {
+      "id": "E1",
+      "timestamp": "10:02",
+      "source": "get_deployments",
+      "summary": "Checkout v2 begins serving ~50% of traffic.",
+      "data": {
+        "service": "checkout",
+        "new_version": "v2",
+        "old_version": "v1",
+        "traffic_split": { "v1": 0.50, "v2": 0.50 }
+      }
+    },
+    {
+      "id": "E2",
+      "timestamp": "10:05",
+      "source": "get_metrics",
+      "summary": "Both checkout-v1 and checkout-v2 show an 18% failure rate.",
+      "data": {
+        "v1_failure_rate": 0.18,
+        "v2_failure_rate": 0.18
+      }
+    },
+    {
+      "id": "E3",
+      "timestamp": "10:05",
+      "source": "get_traces",
+      "summary": "Sampled failed traces show requests waiting 5 s on payment-provider-A. Provider-B and database timings are normal.",
+      "data": {
+        "slow_dependency": "payment-provider-A",
+        "latency_seconds": 5.0,
+        "normal_dependencies": ["payment-provider-B", "database"]
+      }
+    }
+  ],
+  "answer_key": {
+    "root_cause": "Payment provider A degraded",
+    "reasoning": "Equal failure rates across v1 and v2 rule out a version-specific bug introduced by the v2 deployment. All sampled failures trace to 5-second waits on payment-provider-A. Provider-B and database timings are normal, isolating the dependency. The v2 deployment at 10:02 is a coincidence."
+  }
+}
